@@ -1,0 +1,11 @@
+{
+  "clause_generation": {
+    "prompt": "This Non-Disclosure Agreement, entered into on July 3, 2026, by and between",
+    "result": "This Non-Disclosure Agreement, entered into on July 3, 2026, by and between the parties hereby constitutes all of such non-disclosures. By participating in this Sweepstakes you agree to be bound by these Terms as well as any other agreements we may have with third party vendors regarding their use of your information for marketing purposes or promotional advertising at our website (collectively, \"",
+    "bleu_score": 0.1698
+  },
+  "dispute_simulation": {
+    "category": "Lease Agreement",
+    "scenario": "Simulate a legal dispute scenario for a Lease Agreement: The tenant defaulted on rent payments for three consecutive months. The landlord issues a 14-day notice to quit. Details of dispute:  The tenants agree that the lease is not valid, but they do have their rights as landlords and may appeal any decision from court or arbitration in which case it will be vacated by either party without further proceedings being taken under this clause (see section 4 below). Notice expires 10 days after receipt of payment if no termination order was made at all before July 6th .\nHow can I contact my lawyer about an eviction? In most cases you need to make sure your written consent has been obtained prior so"
+  }
+}

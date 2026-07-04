@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LegislateTranslate - Legal Document Translation & Classification</title>
+    <meta name="description" content="Securely translate and classify legal documents into Hindi, Tamil, and Malayalam with advanced Machine Learning.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i data-lucide="scale"></i>
+                </div>
+                <div>
+                    <h1>LegislateTranslate</h1>
+                    <p class="tagline">Automated Legal Translation & Classification</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="model-toggle" id="model-toggle">
+                    <button class="toggle-btn active" id="btn-ml" onclick="switchModel('ml')">
+                        <i data-lucide="database" class="toggle-icon"></i> ML Classifier
+                    </button>
+                    <button class="toggle-btn" id="btn-dl" onclick="switchModel('dl')">
+                        <i data-lucide="binary" class="toggle-icon"></i> DL Classifier
+                    </button>
+                </div>
+                <div class="status-badge" id="api-status">
+                    <span class="status-indicator offline"></span>
+                    <span class="status-text">API Disconnected</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Grid -->
+        <main class="main-grid">
+            <!-- Left Side: Input Panel -->
+            <section class="panel input-panel">
+                <div class="panel-header">
+                    <i data-lucide="edit-3" class="panel-icon"></i>
+                    <h2>Input Document</h2>
+                </div>
+
+                <!-- Tabs -->
+                <div class="tabs">
+                    <button class="tab-btn active" id="tab-text" onclick="switchTab('text')">
+                        <i data-lucide="type" class="tab-icon"></i> Direct Text
+                    </button>
+                    <button class="tab-btn" id="tab-file" onclick="switchTab('file')">
+                        <i data-lucide="file-text" class="tab-icon"></i> Upload File (.txt)
+                    </button>
+                </div>
+
+                <!-- Direct Text Input Area -->
+                <div class="tab-content active" id="content-text">
+                    <div class="input-group">
+                        <label for="text-input">Enter Legal Text</label>
+                        <textarea id="text-input" placeholder="Paste your contract, agreement, court order, or patent text here..." rows="12"></textarea>
+                    </div>
+                </div>
+
+                <!-- File Upload Area -->
+                <div class="tab-content" id="content-file">
+                    <div class="file-dropzone" id="dropzone">
+                        <i data-lucide="upload-cloud" class="upload-icon"></i>
+                        <p class="dropzone-title">Drag & drop your .txt file here</p>
+                        <p class="dropzone-subtitle">or click to browse from computer</p>
+                        <input type="file" id="file-input" accept=".txt" style="display: none;">
+                        <div class="selected-file-badge" id="selected-file-info" style="display: none;">
+                            <i data-lucide="file-check"></i>
+                            <span id="file-name">filename.txt</span>
+                            <button class="remove-file-btn" onclick="clearSelectedFile(event)">
+                                <i data-lucide="x"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Target Languages Selection -->
+                <div class="lang-selector">
+                    <h3>Target Languages</h3>
+                    <div class="lang-chips">
+                        <label class="lang-chip-label">
+                            <input type="radio" name="languages" value="hi">
+                            <span class="chip-ui">Hindi (हिन्दी)</span>
+                        </label>
+                        <label class="lang-chip-label">
+                            <input type="radio" name="languages" value="ta" checked>
+                            <span class="chip-ui">Tamil (தமிழ்)</span>
+                        </label>
+                        <label class="lang-chip-label">
+                            <input type="radio" name="languages" value="ml">
+                            <span class="chip-ui">Malayalam (മലയാളം)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <button class="btn btn-primary" id="btn-process" onclick="processDocument()">
+                    <span>Analyze & Translate</span>
+                    <i data-lucide="arrow-right"></i>
+                </button>
+            </section>
+
+            <!-- Right Side: Results Panel -->
+            <section class="panel results-panel" id="results-panel">
+                <!-- Welcome/Placeholder State -->
+                <div class="placeholder-state" id="results-placeholder">
+                    <div class="placeholder-icon">
+                        <i data-lucide="cpu"></i>
+                    </div>
+                    <h3>Ready for Processing</h3>
+                    <p>Enter text or upload a document on the left, then click 'Analyze & Translate' to run the classification model and translation pipeline.</p>
+                </div>
+
+                <!-- Loading State -->
+                <div class="loading-state" id="results-loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <h3>Processing Legal Document</h3>
+                    <p>Running classifier & generating translations...</p>
+                </div>
+
+                <!-- Real Results View -->
+                <div class="results-content" id="results-view" style="display: none;">
+                    <div class="results-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">Classification Result</span>
+                            <div class="meta-value badge" id="result-doc-type">Lease Agreement</div>
+                        </div>
+                    </div>
+
+                    <!-- Results Tabs -->
+                    <div class="tabs results-tabs">
+                        <button class="tab-btn active" id="tab-results-trans" onclick="switchResultsTab('trans')">
+                            <i data-lucide="languages" class="tab-icon"></i> Translations
+                        </button>
+                        <button class="tab-btn" id="tab-results-nlp" onclick="switchResultsTab('nlp')">
+                            <i data-lucide="sparkles" class="tab-icon"></i> NLP Insights
+                        </button>
+                        <button class="tab-btn" id="tab-results-slm" onclick="switchResultsTab('slm')">
+                            <i data-lucide="brain-circuit" class="tab-icon"></i> SLM Copilot
+                        </button>
+                        <button class="tab-btn" id="tab-results-gen" onclick="switchResultsTab('gen')">
+                            <i data-lucide="dices" class="tab-icon"></i> Gen AI Simulator
+                        </button>
+                    </div>
+
+                    <!-- Translations Tab Content -->
+                    <div class="results-tab-content active" id="results-content-trans">
+                        <div class="translations-container">
+                            <div class="translations-header">
+                                <h3>Translations</h3>
+                            </div>
+
+                            <div class="translation-cards">
+                                <!-- Hindi Card -->
+                                <div class="translation-card" id="card-hi">
+                                    <div class="card-title-bar">
+                                        <span class="lang-name">Hindi (हिन्दी)</span>
+                                        <button class="btn-copy" onclick="copyTranslation('hi')">
+                                            <i data-lucide="copy" class="btn-copy-icon"></i> Copy
+                                        </button>
+                                    </div>
+                                    <div class="card-body" id="trans-hi">Translation goes here...</div>
+                                </div>
+
+                                <!-- Tamil Card -->
+                                <div class="translation-card" id="card-ta">
+                                    <div class="card-title-bar">
+                                        <span class="lang-name">Tamil (தமிழ்)</span>
+                                        <button class="btn-copy" onclick="copyTranslation('ta')">
+                                            <i data-lucide="copy" class="btn-copy-icon"></i> Copy
+                                        </button>
+                                    </div>
+                                    <div class="card-body" id="trans-ta">Translation goes here...</div>
+                                </div>
+
+                                <!-- Malayalam Card -->
+                                <div class="translation-card" id="card-ml">
+                                    <div class="card-title-bar">
+                                        <span class="lang-name">Malayalam (മലയാളം)</span>
+                                        <button class="btn-copy" onclick="copyTranslation('ml')">
+                                            <i data-lucide="copy" class="btn-copy-icon"></i> Copy
+                                        </button>
+                                    </div>
+                                    <div class="card-body" id="trans-ml">Translation goes here...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NLP Insights Tab Content -->
+                    <div class="results-tab-content" id="results-content-nlp">
+                        <div class="nlp-insights-container">
+                            <!-- Sentiment Card -->
+                            <div class="insight-card">
+                                <div class="insight-card-header">
+                                    <i data-lucide="smile"></i>
+                                    <h3>Document Sentiment</h3>
+                                </div>
+                                <div class="sentiment-box">
+                                    <div class="sentiment-badge" id="nlp-sentiment-badge">Positive</div>
+                                    <div class="sentiment-scores">
+                                        <div class="score-row">
+                                            <span>Positive:</span>
+                                            <div class="progress-bar"><div class="progress-fill pos" id="score-pos" style="width: 0%"></div></div>
+                                            <span class="score-val" id="val-pos">0%</span>
+                                        </div>
+                                        <div class="score-row">
+                                            <span>Negative:</span>
+                                            <div class="progress-bar"><div class="progress-fill neg" id="score-neg" style="width: 0%"></div></div>
+                                            <span class="score-val" id="val-neg">0%</span>
+                                        </div>
+                                        <div class="score-row">
+                                            <span>Neutral:</span>
+                                            <div class="progress-bar"><div class="progress-fill neu" id="score-neu" style="width: 0%"></div></div>
+                                            <span class="score-val" id="val-neu">0%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Keywords Card -->
+                            <div class="insight-card">
+                                <div class="insight-card-header">
+                                    <i data-lucide="key"></i>
+                                    <h3>Extracted Keywords</h3>
+                                </div>
+                                <div class="keywords-list" id="nlp-keywords">
+                                    <!-- Keyword pills -->
+                                </div>
+                            </div>
+
+                            <!-- NER Card -->
+                            <div class="insight-card">
+                                <div class="insight-card-header">
+                                    <i data-lucide="users"></i>
+                                    <h3>Named Entities (NER)</h3>
+                                </div>
+                                <div class="entities-grid">
+                                    <div class="entity-group">
+                                        <span class="entity-header"><i data-lucide="user"></i> Persons</span>
+                                        <div class="entity-list" id="nlp-entities-persons">None</div>
+                                    </div>
+                                    <div class="entity-group">
+                                        <span class="entity-header"><i data-lucide="building-2"></i> Organizations</span>
+                                        <div class="entity-list" id="nlp-entities-orgs">None</div>
+                                    </div>
+                                    <div class="entity-group">
+                                        <span class="entity-header"><i data-lucide="map-pin"></i> Locations</span>
+                                        <div class="entity-list" id="nlp-entities-locations">None</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Summary Card -->
+                            <div class="insight-card">
+                                <div class="insight-card-header">
+                                    <i data-lucide="align-left"></i>
+                                    <h3>Extractive Summary</h3>
+                                </div>
+                                <div class="summary-box" id="nlp-summary">
+                                    Summary content goes here...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SLM Copilot Tab Content -->
+                    <div class="results-tab-content" id="results-content-slm">
+                        <div class="slm-copilot-container">
+                            <!-- Summarization Card -->
+                            <div class="insight-card">
+                                <div class="insight-card-header">
+                                    <i data-lucide="align-left"></i>
+                                    <h3>SLM Concise Summary</h3>
+                                </div>
+                                <div class="summary-box" id="slm-summary">
+                                    Generating summary...
+                                </div>
+                            </div>
+
+                            <!-- Recommendations Card -->
+                            <div class="insight-card">
+                                <div class="insight-card-header">
+                                    <i data-lucide="check-square"></i>
+                                    <h3>Actionable Recommendations</h3>
+                                </div>
+                                <div class="summary-box" style="padding-left: 2rem;">
+                                    <ul class="recommendation-list" id="slm-recommendations" style="margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; list-style-type: disc; color: var(--text-secondary);">
+                                        <!-- Bullet points -->
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- Interactive Chat Q&A Card -->
+                            <div class="insight-card chatbot-card">
+                                <div class="insight-card-header">
+                                    <i data-lucide="message-square"></i>
+                                    <h3>Copilot Q&A Chat</h3>
+                                </div>
+                                <div class="chat-container">
+                                    <div class="chat-messages" id="chat-messages">
+                                        <div class="chat-message bot">
+                                            Hello! I am your Legal Copilot (T5 Small). Ask me any question about the uploaded document!
+                                        </div>
+                                    </div>
+                                    <div class="chat-input-area">
+                                        <input type="text" id="chat-input" placeholder="Ask a question..." onkeydown="handleChatKey(event)">
+                                        <button class="chat-send-btn" onclick="sendChatMessage()">
+                                            <i data-lucide="send"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gen AI Simulator Tab Content -->
+                    <div class="results-tab-content" id="results-content-gen">
+                        <div class="gen-ai-container" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                            <!-- Input Generator Controls Card -->
+                            <div class="insight-card">
+                                <div class="insight-card-header">
+                                    <i data-lucide="sparkles"></i>
+                                    <h3>Legal Scenario Generator</h3>
+                                </div>
+                                <div class="generator-controls" style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                                    <select id="gen-doc-type" style="flex: 1; min-width: 150px; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: white; padding: 0.65rem 1rem; border-radius: 8px; font-family: var(--font-body); font-size: 0.88rem; outline: none;">
+                                        <option value="Lease Agreement">Lease Agreement Dispute</option>
+                                        <option value="Court Order">Court Order Injunction Breach</option>
+                                        <option value="Patent">Patent Infringement Claim</option>
+                                        <option value="Agreement">NDA Source Code Breach</option>
+                                    </select>
+                                    <button class="chat-send-btn" onclick="generateLegalScenario()" style="width: auto; height: auto; padding: 0.65rem 1.25rem; font-size: 0.88rem; font-weight: 600; display: flex; gap: 0.35rem; align-items: center; border: none; cursor: pointer; color: white;">
+                                        <i data-lucide="play" style="width: 14px; height: 14px;"></i> Generate
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Generated Scenario Output Card -->
+                            <div class="insight-card">
+                                <div class="insight-card-header" style="justify-content: space-between; display: flex; align-items: center;">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--accent-indigo);">
+                                        <i data-lucide="file-text"></i>
+                                        <h3 style="color: var(--text-primary);">Simulated Legal Scenario</h3>
+                                    </div>
+                                    <button class="btn-copy" onclick="copyGeneratedScenario()" style="font-size: 0.8rem; background: transparent; border: none; color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; gap: 0.35rem;">
+                                        <i data-lucide="copy" style="width: 14px; height: 14px;"></i> Copy
+                                    </button>
+                                </div>
+                                <div class="summary-box" id="gen-scenario-output" style="min-height: 120px; font-size: 0.92rem; line-height: 1.6; color: var(--text-secondary);">
+                                    Select a scenario type and click Generate to run the GPT-2 simulator.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast">
+        <i data-lucide="info" id="toast-icon"></i>
+        <span id="toast-message">Message here</span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
